@@ -1,18 +1,18 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const mockSessions = pgTable("mock_sessions", {
+  id: serial("id").primaryKey(),
+  scores: real("scores").array().notNull(),
+  average: real("average").notNull(),
+  message: text("message").notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
+export const insertMockSessionSchema = createInsertSchema(mockSessions).omit({ id: true });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type MockSession = typeof mockSessions.$inferSelect;
+export type InsertMockSession = z.infer<typeof insertMockSessionSchema>;
+
+export type CreateMockSessionRequest = InsertMockSession;
+export type MockSessionResponse = MockSession;
